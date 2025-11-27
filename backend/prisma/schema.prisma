@@ -1,0 +1,86 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  role      Role      @default(USER)
+  files     File[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+model Folder {
+  id        Int       @id @default(autoincrement())
+  name      String
+  parentId  Int?
+  parent    Folder?   @relation("FolderToFolder", fields: [parentId], references: [id])
+  children  Folder[]  @relation("FolderToFolder")
+  files     File[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model File {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  folderId      Int?
+  originalName  String
+  storedName    String
+  mimeType      String
+  size          Int
+  url           String     // path file di server
+  meta          Metadata?
+  tags          TagOnFile[]
+  user          User       @relation(fields: [userId], references: [id])
+  folder        Folder?    @relation(fields: [folderId], references: [id])
+  createdAt     DateTime   @default(now())
+}
+
+model Metadata {
+  id            Int     @id @default(autoincrement())
+  fileId        Int     @unique
+  jenisSurat    String?
+  nomorSurat    String?
+  tanggalSurat  DateTime?
+  pengirim      String?
+  penerima      String?
+  deskripsi     String?
+  file          File    @relation(fields: [fileId], references: [id])
+}
+
+model Tag {
+  id    Int          @id @default(autoincrement())
+  name  String       @unique
+  files TagOnFile[]
+}
+
+model TagOnFile {
+  id      Int     @id @default(autoincrement())
+  tagId   Int
+  fileId  Int
+  tag     Tag     @relation(fields: [tagId], references: [id])
+  file    File    @relation(fields: [fileId], references: [id])
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  action    String
+  fileId    Int?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
