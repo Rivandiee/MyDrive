@@ -1,11 +1,12 @@
 // src/pages/Folders/FolderList.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import MainLayout from '../../layouts/MainLayout';
 import CardItem from '../../components/CardItem';
 import { useNavigate } from 'react-router-dom';
 
 const FolderList = () => {
   const navigate = useNavigate();
+  const [search, setSearch] = useState('');
 
   const folders = [
     {
@@ -33,6 +34,10 @@ const FolderList = () => {
     navigate(`/files?folder=${id}`);
   };
 
+  const filteredFolders = folders.filter((folder) =>
+    folder.name.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <MainLayout>
       <section className="space-y-4">
@@ -54,8 +59,22 @@ const FolderList = () => {
           </button>
         </div>
 
+        {/* Search bar */}
+        <div className="relative max-w-xs">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">
+            🔍
+          </span>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari folder..."
+            className="w-full rounded-lg border border-slate-300 bg-white px-8 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          />
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {folders.map((folder) => (
+          {filteredFolders.map((folder) => (
             <CardItem
               key={folder.id}
               title={folder.name}
@@ -64,6 +83,12 @@ const FolderList = () => {
               onClick={() => handleOpenFolder(folder.id)}
             />
           ))}
+
+          {filteredFolders.length === 0 && (
+            <p className="text-sm text-slate-500">
+              Folder tidak ditemukan.
+            </p>
+          )}
         </div>
       </section>
     </MainLayout>

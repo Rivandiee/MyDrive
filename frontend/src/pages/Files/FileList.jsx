@@ -1,5 +1,5 @@
 // src/pages/Files/FileList.jsx
-import React from 'react';
+import React, { useState } from 'react';
 import MainLayout from '../../layouts/MainLayout';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -7,6 +7,7 @@ const FileList = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const activeFolderId = searchParams.get('folder');
+  const [search, setSearch] = useState('');
 
   // contoh data dummy file (nanti bisa diganti dari API)
   const files = [
@@ -40,9 +41,13 @@ const FileList = () => {
     },
   ];
 
-  const visibleFiles = activeFolderId
+  const filteredByFolder = activeFolderId
     ? files.filter((f) => String(f.folderId) === String(activeFolderId))
     : files;
+
+  const visibleFiles = filteredByFolder.filter((file) =>
+    file.name.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <MainLayout>
@@ -67,10 +72,24 @@ const FileList = () => {
           </button>
         </div>
 
+        {/* Search bar */}
+        <div className="relative max-w-xs">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">
+            🔍
+          </span>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari file..."
+            className="w-full rounded-lg border border-slate-300 bg-white px-8 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          />
+        </div>
+
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           {visibleFiles.length === 0 ? (
             <p className="px-4 py-6 text-sm text-slate-500">
-              Belum ada file untuk folder ini.
+              File tidak ditemukan.
             </p>
           ) : (
             <div className="divide-y divide-slate-100">
